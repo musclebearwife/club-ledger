@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ClubLedger — 1-Second Financial Report for Clubs, Nonprofits &amp; Small Teams</title>
+<meta name="description" content="Turn messy bank CSVs into a clean club financial report in 1 second — 100% in your browser, zero data uploaded. Scan receipts too: OCR runs on your device." />
+<meta name="theme-color" content="#f5f7fc" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="ClubLedger — 1-Second Financial Report for Clubs & Small Teams" />
+<meta property="og:description" content="Bank CSV in, treasurer-ready report out. Beginning balance kept separate from income, automatic categories, Excel + print. Nothing leaves your browser." />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f5fe0'/%3E%3Cpath d='M18 46V34h6v12zM28 46V24h6v22zM38 46V30h6v16z' fill='white'/%3E%3Cpath d='M16 50h30' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" />
+<link rel="stylesheet" href="styles.css" />
+<script src="vendor/xlsx.full.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<noscript>
+  <div style="margin:0;padding:14px 20px;background:#fff4e5;color:#7a4a00;font:14px/1.6 system-ui,sans-serif;">
+    ClubLedger does all of its work in your browser. Turn on JavaScript to turn a bank export into a report.
+  </div>
+</noscript>
+<a class="skip-link" href="#importSection">Skip to the importer</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top" aria-label="ClubLedger home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19V11M12 19V5M18 19v-5"/><path d="M4 19h16"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>ClubLedger</strong>
+        <small>Bank export → club report</small>
+      </span>
+    </a>
+    <nav class="head-nav" aria-label="Main">
+      <a class="nav-link" href="#howItWorks">How it works</a>
+      <a class="nav-link" href="#support">Support</a>
+      <a class="btn btn-primary btn-sm" href="#importSection">Start free</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="app">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <p class="hero-badge">
+        <span class="dot-live" aria-hidden="true"></span>
+        No sign-up · No upload · Works in your browser
+      </p>
+      <h1 class="hero-title">
+        Your club's books,<br />
+        <span class="grad">sorted in one second.</span>
+      </h1>
+      <p class="hero-sub">
+        Turn messy bank CSVs into a clean club financial report in 1 second —
+        <strong>100% in your browser, zero data uploaded.</strong>
+      </p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="heroSampleBtn">See it with sample data</button>
+        <a class="btn btn-ghost btn-lg" href="#importSection">Use my own file</a>
+      </div>
+      <p class="privacy-badge" role="note">
+        <span class="lock" aria-hidden="true">🔒</span>
+        Your statement and receipt photos never leave this tab. There is no server to send them to.
+      </p>
+      <ul class="hero-points" id="howItWorks">
+        <li><span class="pt-num">01</span><strong>Drop a bank export</strong><span>CSV or Excel from Chase, BofA, Mercury, Wise, PayPal…</span></li>
+        <li><span class="pt-num">02</span><strong>Check the categories</strong><span>Auto-sorted, editable in one click. Carryover stays out of income.</span></li>
+        <li><span class="pt-num">03</span><strong>Export or print</strong><span>Two-sheet Excel report · print-ready PDF</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap page-body">
+    <!-- 1. Import -->
+    <section class="card" id="importSection" aria-labelledby="importTitle">
+      <div class="card-head">
+        <h2 id="importTitle"><span class="num-chip">1</span> Bring in your numbers</h2>
+        <p class="card-sub">Bank CSV or Excel, a pasted table, or a photo of a receipt — all three work. Nothing is sent anywhere.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Import method">
+        <button class="tab is-active" type="button" role="tab" id="tabFile" aria-selected="true" aria-controls="panelFile">Bank file</button>
+        <button class="tab" type="button" role="tab" id="tabPaste" aria-selected="false" aria-controls="panelPaste">Paste a table</button>
+        <button class="tab" type="button" role="tab" id="tabReceipt" aria-selected="false" aria-controls="panelReceipt">Receipt photo</button>
+      </div>
+
+      <div class="tab-panel" id="panelFile" role="tabpanel" aria-labelledby="tabFile">
+        <div class="dropzone" id="dropZone" tabindex="0" role="button" aria-label="Choose an Excel or CSV file">
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          </div>
+          <p class="dz-title">Drop your bank export here, or click to choose a file</p>
+          <p class="dz-sub">.csv · .xlsx · .xls · .txt · up to 8 MB · first sheet only</p>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.csv,.txt" hidden />
+        </div>
+        <p class="hint">
+          Works with <em>Chase</em>, <em>Bank of America</em>, <em>Mercury</em>, <em>Wise</em>, <em>PayPal</em> and any CSV with
+          <em>Date</em>, <em>Description</em> and <em>Amount</em> (or <em>Debit</em> / <em>Credit</em>) columns.
+          Unusual layout? <button type="button" class="link-btn" id="mapLink">Map the columns yourself</button>.
+        </p>
+      </div>
+
+      <div class="tab-panel is-hidden" id="panelPaste" role="tabpanel" aria-labelledby="tabPaste">
+        <label class="field-label" for="pasteArea">Copy the table straight out of Excel or your bank's page</label>
+        <textarea id="pasteArea" class="paste-area" spellcheck="false" placeholder="Date&#9;Description&#9;Amount&#9;Balance&#10;2026-11-05&#9;Starbucks #4412&#9;-12.40&#9;2,487.60"></textarea>
+        <div class="paste-actions">
+          <button type="button" class="btn btn-primary" id="pasteParseBtn">Build the table</button>
+          <span class="hint-inline">Tabs, commas and semicolons all work.</span>
+        </div>
+      </div>
+
+      <div class="tab-panel is-hidden" id="panelReceipt" role="tabpanel" aria-labelledby="tabReceipt">
+        <div class="dropzone" id="receiptDropZone" tabindex="0" role="button" aria-label="Choose a receipt photo">
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1-1.6h5.6l1 1.6h1.7A2.5 2.5 0 0 1 19 8.5v9A2.5 2.5 0 0 1 16.5 20h-11A2.5 2.5 0 0 1 3 17.5z" transform="translate(1 0)"/><circle cx="11" cy="13" r="3.4"/></svg>
+          </div>
+          <p class="dz-title">Snap or drop a receipt photo</p>
+          <p class="dz-sub">.jpg · .png · .webp · the text is read on your device</p>
+          <input type="file" id="receiptInput" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+        <p class="hint">
+          Point the camera straight at the receipt in good light, with the total in the frame.
+          The first scan downloads the OCR engine once (about 5&nbsp;MB); after that it works offline.
+          If a digit comes out wrong you can fix it before it is added.
+        </p>
+
+        <div class="ocr-status is-hidden" id="ocrStatus" role="status" aria-live="polite">
+          <div class="ocr-line">
+            <span id="ocrText">Scanning receipt locally in your browser…</span>
+            <span class="ocr-pct" id="ocrPct">0%</span>
+          </div>
+          <div class="ocr-track"><span class="ocr-bar" id="ocrBar"></span></div>
+          <p class="hint-inline">Nothing is uploaded — the recognizer runs inside this tab.</p>
+        </div>
+
+        <div class="receipt-review is-hidden" id="receiptReview" aria-labelledby="rvTitle">
+          <div class="rv-head">
+            <h3 id="rvTitle">Check the receipt</h3>
+            <span class="rv-confidence" id="rvConfidence"></span>
+          </div>
+          <p class="rv-warning is-hidden" id="rvWarnings"></p>
+          <div class="rv-body">
+            <figure class="rv-thumb">
+              <img id="rvImage" alt="Receipt being scanned" />
+            </figure>
+            <div class="rv-fields">
+              <label class="field">
+                <span class="field-label">Date</span>
+                <input type="date" id="rvDate" />
+              </label>
+              <label class="field">
+                <span class="field-label">Merchant / description</span>
+                <input type="text" id="rvMerchant" maxlength="80" placeholder="e.g. Blue Bottle Coffee" />
+              </label>
+              <label class="field">
+                <span class="field-label">Amount</span>
+                <input type="text" id="rvAmount" inputmode="decimal" placeholder="0.00" />
+              </label>
+              <label class="field">
+                <span class="field-label">Direction</span>
+                <select id="rvDirection">
+                  <option value="out">Money out (receipt)</option>
+                  <option value="in">Money in (refund / deposit)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Category</span>
+                <select id="rvCategory"></select>
+              </label>
+            </div>
+          </div>
+          <div class="rv-actions">
+            <button type="button" class="btn btn-primary" id="rvAddBtn">Add to ledger</button>
+            <button type="button" class="btn btn-text" id="rvDiscardBtn">Discard</button>
+            <span class="hint-inline" id="rvHint">Everything here is editable — fix anything the scan got wrong.</span>
+          </div>
+        </div>
+      </div>
+
+      <details class="map-panel is-hidden" id="mapPanel">
+        <summary>
+          <span class="rules-title">Column mapping</span>
+          <span class="rules-sub">Tell ClubLedger which column is which</span>
+        </summary>
+        <div class="map-body">
+          <label class="map-field map-field-wide">
+            <span class="map-label">Header row</span>
+            <select id="mapHeaderRow"></select>
+          </label>
+          <div class="map-fields" id="mapFields"></div>
+          <div class="table-wrap map-preview-wrap">
+            <table class="data-table map-preview" id="mapPreview"></table>
+          </div>
+          <div class="map-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="mapApplyBtn">Build the report from these columns</button>
+            <button type="button" class="btn btn-text btn-sm" id="mapResetBtn">Reset to auto-detected</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="sample-strip">
+        <div>
+          <strong>No file handy?</strong>
+          <span>15 transactions from a real-looking run club, with a beginning balance that adds up.</span>
+        </div>
+        <button type="button" class="btn btn-outline" id="sampleBtn">Load Sample Club Data</button>
+      </div>
+
+      <p class="notice is-hidden" id="noticeBar" role="status"></p>
+    </section>
+
+    <!-- Workspace -->
+    <div id="workspace" class="workspace is-hidden">
+      <!-- 2. Summary -->
+      <section class="card" aria-labelledby="summaryTitle">
+        <div class="card-head card-head-row">
+          <div>
+            <h2 id="summaryTitle"><span class="num-chip">2</span> The report</h2>
+            <p class="card-sub" id="sourceLine">Imported data</p>
+          </div>
+          <div class="head-tools">
+            <div class="cur-switch" role="group" aria-label="Currency">
+              <button type="button" class="cur-btn is-active" data-cur="USD" aria-pressed="true">USD ($)</button>
+              <button type="button" class="cur-btn" data-cur="EUR" aria-pressed="false">EUR (€)</button>
+              <button type="button" class="cur-btn" data-cur="GBP" aria-pressed="false">GBP (£)</button>
+            </div>
+            <button type="button" class="btn btn-text" id="resetBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <label class="field">
+            <span class="field-label">Club / organization</span>
+            <input type="text" id="orgInput" placeholder="e.g. Riverside Run Club" maxlength="70" />
+          </label>
+          <label class="field">
+            <span class="field-label">Period <em class="muted">(auto-filled, editable)</em></span>
+            <input type="text" id="periodInput" placeholder="e.g. Nov 1 – Nov 30, 2026" maxlength="70" />
+          </label>
+          <label class="field">
+            <span class="field-label">Beginning balance <span class="mini-badge" id="openingBadge">auto</span></span>
+            <input type="text" id="openingInput" inputmode="decimal" placeholder="0.00" />
+          </label>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat stat-open">
+            <span class="stat-label">Beginning balance</span>
+            <strong class="stat-value" id="sumOpening">$0.00</strong>
+            <span class="stat-note" id="sumOpeningNote">No carryover found</span>
+          </div>
+          <div class="stat stat-in">
+            <span class="stat-label">Total income</span>
+            <strong class="stat-value" id="sumIncome">$0.00</strong>
+            <span class="stat-note" id="sumIncomeNote">0 deposits · carryover excluded</span>
+          </div>
+          <div class="stat stat-out">
+            <span class="stat-label">Total expenses</span>
+            <strong class="stat-value" id="sumExpense">$0.00</strong>
+            <span class="stat-note" id="sumExpenseNote">0 payments</span>
+          </div>
+          <div class="stat stat-bal">
+            <span class="stat-label">Ending balance</span>
+            <strong class="stat-value" id="sumClosing">$0.00</strong>
+            <span class="stat-note" id="sumClosingNote">Beginning + net change</span>
+          </div>
+          <div class="stat stat-count">
+            <span class="stat-label">Transactions</span>
+            <strong class="stat-value" id="sumCount">0</strong>
+            <span class="stat-note" id="sumCountNote">0 in · 0 out</span>
+          </div>
+        </div>
+
+        <p class="mismatch is-hidden" id="mismatchNote"></p>
+
+        <div class="matrix-block">
+          <div class="matrix-head">
+            <div>
+              <span class="matrix-title">Income &amp; expenses by period</span>
+              <p class="matrix-hint" id="matrixHint"></p>
+            </div>
+            <div class="period-switch" role="group" aria-label="Report columns">
+              <button type="button" class="period-btn is-active" id="periodWeekBtn" aria-pressed="true">By week</button>
+              <button type="button" class="period-btn" id="periodMonthBtn" aria-pressed="false">By month</button>
+            </div>
+          </div>
+          <div class="matrix-wrap" id="matrixHost"></div>
+        </div>
+
+        <div class="report-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="catManageBtn">Manage categories &amp; rules</button>
+          <button type="button" class="btn btn-text btn-sm" id="reapplyBtn">Re-apply rules</button>
+          <button type="button" class="btn btn-text btn-sm" id="resetRulesBtn">Reset rules</button>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="panel">
+            <h3 class="panel-title">Where the money goes</h3>
+            <ul class="chart" id="chartList"></ul>
+            <p class="chart-total" id="chartTotal">No expenses yet</p>
+          </div>
+          <div class="panel">
+            <h3 class="panel-title">Where the money comes from</h3>
+            <ul class="chart" id="incomeChartList"></ul>
+            <p class="chart-total" id="incomeChartTotal">No income yet</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Transactions -->
+      <section class="card" aria-labelledby="detailTitle">
+        <div class="card-head card-head-row">
+          <div>
+            <h2 id="detailTitle"><span class="num-chip">3</span> Transactions</h2>
+            <p class="card-sub">Change a category right in the table. Delete anything that doesn't belong.</p>
+          </div>
+          <div class="table-tools">
+            <input type="search" id="searchInput" class="search" placeholder="Search description, merchant" aria-label="Search transactions" />
+            <button type="button" class="chip is-hidden" id="filterChip">
+              <span id="filterChipLabel">Filter</span>
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap table-wrap-detail">
+          <table class="data-table detail-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-date">Date</th>
+                <th scope="col">Description</th>
+                <th scope="col" class="num col-amt">In</th>
+                <th scope="col" class="num col-amt">Out</th>
+                <th scope="col" class="num col-bal">Balance</th>
+                <th scope="col" class="col-cat">Category</th>
+                <th scope="col" class="col-del"><span class="sr-only">Delete</span></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <p class="table-foot" id="rowCount">0 transactions</p>
+      </section>
+
+      <!-- 4. Export -->
+      <section class="card" id="exportSection" aria-labelledby="exportTitle">
+        <div class="card-head">
+          <h2 id="exportTitle"><span class="num-chip">4</span> Send it out</h2>
+          <p class="card-sub">Excel comes as two sheets — <strong>Summary</strong> and <strong>Transactions</strong>. Print gives you a clean report page.</p>
+        </div>
+        <div class="export-grid">
+          <button type="button" class="export-card" id="exportXlsxBtn">
+            <span class="export-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+            </span>
+            <span class="export-title">Download the Excel report</span>
+            <span class="export-sub">Summary + Transactions · .xlsx</span>
+          </button>
+          <button type="button" class="export-card" id="printBtn">
+            <span class="export-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg>
+            </span>
+            <span class="export-title">Print or save as PDF</span>
+            <span class="export-sub">Letter / A4 report page</span>
+          </button>
+        </div>
+        <p class="privacy-inline">
+          <span aria-hidden="true">🔒</span> Everything above happens in this tab. Closing it clears the data — nothing is stored on a server, and no account was created.
+        </p>
+      </section>
+    </div>
+
+    <!-- Support -->
+    <section class="support" id="support" aria-labelledby="supportTitle">
+      <div class="support-head">
+        <h2 id="supportTitle">ClubLedger is free, and stays free</h2>
+        <p>No ads, no account, no server bill to cover. If it saved you an evening of spreadsheets, you can say thanks.</p>
+      </div>
+      <div class="support-grid">
+        <article class="support-card support-card-main">
+          <span class="support-emoji" aria-hidden="true">☕</span>
+          <h3>Buy me a coffee</h3>
+          <p>Support ClubLedger — every contribution goes into new bank formats and receipt scanning improvements.</p>
+          <a class="btn btn-outline btn-block" id="donateBtn" href="#support">Buy me a coffee</a>
+          <p class="support-note" id="donateNote">Placeholder — the tip jar link goes live soon.</p>
+        </article>
+        <article class="support-card">
+          <span class="support-emoji" aria-hidden="true">🧾</span>
+          <h3>Need this shaped for your board?</h3>
+          <p>Custom report layouts, category sets and starter templates for your club or nonprofit.</p>
+          <a class="btn btn-ghost btn-block" id="contactBtn" href="#support">Get in touch</a>
+        </article>
+      </div>
+      <p class="support-note support-legal">
+        ClubLedger is a helper, not an accountant: check the report before you file it.
+      </p>
+    </section>
+  </div>
+
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <div>
+        <strong>ClubLedger</strong>
+        <span class="foot-ver">v0.2</span>
+        <p class="foot-note">All calculations and file handling happen in your browser.</p>
+      </div>
+      <p class="foot-note">© <span id="footYear">2026</span> ClubLedger · Your statements are never stored.</p>
+    </div>
+  </footer>
+</main>
+
+<!-- Categories & rules -->
+<div class="modal is-hidden" id="catModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2 id="catModalTitle">Categories &amp; rules</h2>
+        <p class="modal-sub">Rename one and every transaction, the report matrix and the Excel sheet follow. Keywords decide what lands where — the longest match wins.</p>
+      </div>
+      <button type="button" class="modal-close" id="catCloseBtn" aria-label="Close">×</button>
+    </div>
+    <div class="cat-head">
+      <span>Name</span>
+      <span>Type</span>
+      <span>Auto-match keywords</span>
+      <span>Used</span>
+      <span></span>
+    </div>
+    <div class="cat-list" id="catList"></div>
+    <form class="cat-add" id="catAddForm">
+      <input type="text" id="catNewName" placeholder="New category name" maxlength="40" aria-label="New category name" />
+      <select id="catNewType" aria-label="New category type">
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+      <input type="text" id="catNewKeywords" placeholder="keywords, comma separated (optional)" aria-label="New category keywords" />
+      <button type="submit" class="btn btn-primary btn-sm" id="catAddBtn">Add category</button>
+    </form>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-text btn-sm" id="catResetBtn">Reset to defaults</button>
+      <button type="button" class="btn btn-primary btn-sm" id="catDoneBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print-only report -->
+<section id="printReport" class="print-only" aria-hidden="true"></section>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
