@@ -135,13 +135,13 @@ python3 tests/verify_xlsx.py tests/out/clubledger-export-month.xlsx --mode=month
 
 ```js
 var SITE = {
-  donateUrl: '',      // e.g. 'https://buymeacoffee.com/you'
+  donateUrl: 'https://ko-fi.com/clubledger',  // opens in a new tab
   contactEmail: '',   // e.g. 'hello@example.com'
   siteUrl: ''
 };
 ```
 
-Empty values never create a broken link: the support card says the link is a placeholder. Fill `donateUrl` and the "Buy me a coffee" card starts pointing at it — that is the only change needed.
+The Ko-fi tip jar is wired up: the "Buy me a coffee on Ko-fi" card opens the page in a new tab, so a supporter keeps the report they were working on. Empty values never create a broken link — with `donateUrl` empty the card says the link is a placeholder instead of pointing nowhere.
 
 ## 11. Known limits
 

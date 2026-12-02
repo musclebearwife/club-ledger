@@ -40,6 +40,13 @@ test('category list rendered', function () {
   assert.includes(el('catList').innerHTML, 'Membership Dues');
   assert.includes(el('catList').innerHTML, 'Beginning Balance');
 });
+test('donate button opens Ko-fi in a new tab', function () {
+  assert.strictEqual(el('donateBtn').href, 'https://ko-fi.com/clubledger');
+  assert.strictEqual(el('donateBtn').target, '_blank');
+  assert.includes(el('donateBtn').rel, 'noopener');
+  assert.includes(el('donateBtn').rel, 'noreferrer');
+  assert.includes(text('donateNote'), 'Ko-fi');
+});
 
 /* ---------------- 2. sample ---------------- */
 group('sample data');

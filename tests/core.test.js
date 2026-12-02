@@ -321,6 +321,25 @@ test('counterparty is used too', function () {
 test('mid-word match does not fire (grand for grant)', function () {
   assert.notStrictEqual(catOf('Grand Hotel'), 'donations');
 });
+test('warehouse club receipt is supplies, not groceries', function () {
+  assert.strictEqual(catOf('Costco Wholesale'), 'supplies');
+  assert.strictEqual(catOf('COSTCO WHSE #1234'), 'supplies');
+});
+
+/* ================= export file name ================= */
+group('exportFileName');
+test('single-month period keeps the day range readable', function () {
+  assert.strictEqual(core.exportFileName('Riverside Run Club', 'Nov 1–28, 2026'),
+    'ClubLedger_Riverside_Run_Club_Nov_1-28,_2026.xlsx');
+});
+test('cross-month period gets one hyphen per dash', function () {
+  assert.strictEqual(core.exportFileName('Riverside Run Club', 'Nov 1 – Nov 30, 2026'),
+    'ClubLedger_Riverside_Run_Club_Nov_1-Nov_30,_2026.xlsx');
+});
+test('characters an OS forbids are dropped, org falls back to Club', function () {
+  assert.strictEqual(core.exportFileName('a/b:c', ''), 'ClubLedger_abc.xlsx');
+  assert.strictEqual(core.exportFileName('', ''), 'ClubLedger_Club.xlsx');
+});
 
 /* ================= matrix ================= */
 group('report matrix');

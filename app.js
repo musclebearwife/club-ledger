@@ -18,13 +18,12 @@
         broken link, the button just says so.
      ------------------------------------------------------- */
   var SITE = {
-    /* ---- MONETIZATION PLACEHOLDER ----------------------------------
-       Paste your Buy Me a Coffee / Ko-fi / Tip Jar URL below and the
-       "Buy me a coffee" card starts pointing at it.
-       Example: donateUrl: 'https://buymeacoffee.com/yourname'
-       Left empty on purpose: no fake payment links.
+    /* ---- MONETIZATION ----------------------------------------------
+       The "Buy me a coffee" card points at this URL. It opens in a new
+       tab, so a supporter never loses their in-progress report.
+       Left empty, the card stays disabled instead of linking nowhere.
        ---------------------------------------------------------------- */
-    donateUrl: '',
+    donateUrl: 'https://ko-fi.com/clubledger',
     contactEmail: '',   // e.g. 'hello@example.com' → turns "Get in touch" into a mailto
     siteUrl: ''         // e.g. 'https://yourname.github.io/club-ledger/'
   };
@@ -95,6 +94,7 @@
     {
       id: 'supplies', name: 'Supplies & Equipment', short: 'Supplies', type: 'expense', color: '#7b5cf0', builtin: true,
       keywords: ['supplies', 'supply', 'equipment', 'office', 'office supplies', 'stationery', 'amazon',
+        'costco wholesale', 'costco whse',
         'target', 'walmart', 'home depot', 'ikea', 'staples', 'printing', 'print', 'prints', 'banner',
         'signage', 'poster', 'name tags', 'lanyard', 'trophy', 'awards', 'decoration', 'decorations',
         'hardware', 'lumber', 'storage', 'batteries', 'first aid', 'sports equipment', 'kit']
@@ -1272,6 +1272,13 @@
 
   function buildSampleRows() { return SAMPLE_ROWS.map(function (r) { return r.slice(); }); }
 
+  function exportFileName(org, period) {
+    var base = 'ClubLedger_' + (org || 'Club') + (period ? '_' + period : '');
+    // Dashes in a period ("Nov 1–28, 2026") become a real hyphen so the
+    // days never run together, then the characters an OS forbids go away.
+    return base.replace(/\s*[–—]\s*/g, '-').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_') + '.xlsx';
+  }
+
   function formatPeriod(from, to) {
     if (!from || !to) return '';
     if (from.getFullYear() === to.getFullYear() && from.getMonth() === to.getMonth()) {
@@ -1327,6 +1334,7 @@
     formatDateShort: formatDateShort,
     formatDateTime: formatDateTime,
     formatPeriod: formatPeriod,
+    exportFileName: exportFileName,
     isoDate: isoDate
   };
 
@@ -2230,7 +2238,7 @@
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = fileName(org, period);
+        a.download = exportFileName(org, period);
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2239,11 +2247,6 @@
       } catch (err) {
         toast('Couldn\'t build the Excel file: ' + (err && err.message ? err.message : 'unknown error'), { error: true });
       }
-    }
-
-    function fileName(org, period) {
-      var base = 'ClubLedger_' + (org || 'Club') + (period ? '_' + period : '');
-      return base.replace(/[\\/:*?"<>|–—]/g, '').replace(/\s+/g, '_') + '.xlsx';
     }
 
     /* -------- category manager -------- */
@@ -2600,7 +2603,7 @@
       if (!el) return;
       if (href) {
         el.href = href;
-        if (/^https?:/.test(href)) { el.target = '_blank'; el.rel = 'noopener'; }
+        if (/^https?:/.test(href)) { el.target = '_blank'; el.rel = 'noopener noreferrer'; }
         if (/^mailto:/.test(href)) el.removeAttribute('target');
         el.classList.remove('is-pending');
         el.removeAttribute('aria-disabled');
@@ -2615,7 +2618,7 @@
         });
       }
     }
-    setupSupportLink(dom.donateBtn, SITE.donateUrl, dom.donateNote, 'Support keeps ClubLedger free and ad-free.');
+    setupSupportLink(dom.donateBtn, SITE.donateUrl, dom.donateNote, 'Opens Ko-fi in a new tab — thank you for keeping ClubLedger free.');
     setupSupportLink(dom.contactBtn, SITE.contactEmail ? 'mailto:' + SITE.contactEmail : '', null, '');
 
     document.addEventListener('keydown', function (e) {
